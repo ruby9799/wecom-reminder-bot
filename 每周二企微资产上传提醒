@@ -1,0 +1,26 @@
+schedule:
+    # 北京时间每周二 10:00 执行
+    # GitHub Actions 使用 UTC 时间，北京时间 10:00 = UTC 02:00
+    - cron: '0 2 * * 2'
+
+  # 支持手动触发，方便测试
+  workflow_dispatch:
+
+jobs:
+  send-wecom-reminder:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: 发送企微群提醒
+        env:
+          WEBHOOK_URL: ${{ secrets.WEBHOOK_URL }}
+        run: |
+          curl -sS -X POST "$WEBHOOK_URL" \
+            -H "Content-Type: application/json" \
+            -d '{
+              "msgtype": "markdown",
+              "markdown": {
+                "content": "## 📢 资产上传提醒\n\n**Hi 设计师们，本周资产上传时间到啦～** 🎨\n\n请完成以下事项：\n> 1. 及时结掉梵高需求并上传 **梵高资产**\n> 2. 将 **同步地址** 发送到企微群【视觉渠道素材同步群】or【小改动-引力-渠道素材同步群】\n\n请今日内完成，感谢配合 🙏"
+              }
+            }'
+yaml
